@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-analytics-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiAnalytics",
+  "ontologySha256": "29c55c1dba922545b6f5f42f942b88ea01738512e889c5b5022d93ff061f7c7b",
+  "ontologyMetadataSha256": "bee74775c5ccc1fd85c71f8cb728b96d7a01d77b4de11a6a6e322fce5d00c842",
+  "sdkTreeSha256": "3eed1219a0b8462b2272610d1e4ffa60de0839b1b7c94204cffa25fddb5b425c",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "a2390cb9a0c3475a598d07e8446c50fe05f951e7149c8df81b81cc587005c069"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "5b2a477370f54f59c275c094c73cc74be08e2cfc22e281cbfc0eb4ca153eb4d4"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "ac6fa4e5d84e2bfce15114aa3203b53c5ba9bf0a9b3db3f1d3a75823026c16c3"
+    },
+    {
+      "path": "sdk/ontology/actions/emitObservation.ts",
+      "sha256": "c8d6b0a3ace0299cf15cf123eb3c579960443986213b7a41a77cab62263d0bae"
+    },
+    {
+      "path": "sdk/ontology/actions/flagSignalStaleness.ts",
+      "sha256": "c6a420f05b7f90d065d345b2a154281d2b855dfc696fe4e5fa8c32fb0a4fe0ed"
+    },
+    {
+      "path": "sdk/ontology/actions/refreshMeasurementWindow.ts",
+      "sha256": "8c1d7f726a59ae1882ba158c1f89093c4905fb49cfe3fd4eac42c8bb5b506274"
+    },
+    {
+      "path": "sdk/ontology/actions/resolveObservationConflict.ts",
+      "sha256": "7f0b09ac0f1ab0f299e9ef8c9341793af6fc7d0b235439950bbeb0d1c26d93b5"
+    },
+    {
+      "path": "sdk/ontology/actions/retractObservation.ts",
+      "sha256": "5db9601420a52d54ad5dd45f5fce6db29b08d70a3aa5c6998ff50de4faf49923"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "a59673a0e71e7e21d5269becbd765856c62910b532d69a5f2d4e3d0edd0db8f1"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "2562f91dcec229945ddb62cb7a5a039afe0d5b3bbd9038ea3597042dfa6e34c1"
+    },
+    {
+      "path": "sdk/ontology/objects/EvidenceLineage.ts",
+      "sha256": "02afa24cae37977d30ab6f527ed13894accaeee355010324953df59f6a96978d"
+    },
+    {
+      "path": "sdk/ontology/objects/MeasurementWindow.ts",
+      "sha256": "5c72c9b2d1e045e005ef68a29b2399da909422a50d9dd8d7e1ca09839c1837b3"
+    },
+    {
+      "path": "sdk/ontology/objects/ObservationConflict.ts",
+      "sha256": "7832b66947d32270d640089cf1cf3bf25c1870420f874107f5b4fab822170caf"
+    },
+    {
+      "path": "sdk/ontology/objects/ObservationRecord.ts",
+      "sha256": "c5b6e3258a976932f74d0aa479268c134917dc72fbd61b0e1b95b36eb1913352"
+    },
+    {
+      "path": "sdk/ontology/objects/RetractionRecord.ts",
+      "sha256": "bb560a326485959e078337d69a2a50bacdd5ace7a446b4e65215ae8ae1e8a58f"
+    },
+    {
+      "path": "sdk/ontology/objects/SignalCurrency.ts",
+      "sha256": "3d8c0d4e9afb65c50382b6a88647db298415f1449ae9925fb951f938b743e6ed"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
