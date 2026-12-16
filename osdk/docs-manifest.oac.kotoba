@@ -1,0 +1,30 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-analytics
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.analyticsobservationgovernance.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-analytics")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 3)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "MIGRATION-TODO.md")
+    (:md/role :doc)
+    (:md/bytes 584)
+    (:md/sha256 "2176c085c2064af787ca6f2a9433af58b1449e28dfe8edba409744bb65cfb45d"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 10954)
+    (:md/sha256 "319a1b19e50e95bb4290b35938f59783fbc414ced5a384ed2026d9bfae980ab3"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 23253)
+    (:md/sha256 "b023cdf4769adfd63ff4b7a66ddbc04176e478d6f96a56e1a9003d3f80952db6"))
+
+)

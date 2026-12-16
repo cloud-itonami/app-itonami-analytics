@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace resolveObservationConflict {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    affectedObservationCount: {
-      displayName: 'AffectedObservationCount';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    conflictingObservationA: {
+      displayName: 'ConflictingObservationA';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
+    };
+    conflictingObservationB: {
+      displayName: 'ConflictingObservationB';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     conflictType: {
       displayName: 'ConflictType';
@@ -62,11 +74,23 @@ export namespace resolveObservationConflict {
     isResolved: {
       displayName: 'IsResolved';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
     };
-    resolutionNote: {
-      displayName: 'ResolutionNote';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    resolutionDigest: {
+      displayName: 'ResolutionDigest';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -86,10 +110,14 @@ export namespace resolveObservationConflict {
   };
 
   /**
-   * Marks a detected conflict as resolved and records the resolution note.
+   * Marks an ObservationConflict as resolved by selecting a winning observation, computing the resolutionDigest, and setting isResolved to true.
    */
   export interface Params {
-    readonly affectedObservationCount: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly conflictingObservationA: ActionParam.PrimitiveType<'string'>;
+
+    readonly conflictingObservationB: ActionParam.PrimitiveType<'string'>;
 
     readonly conflictType: ActionParam.PrimitiveType<'string'>;
 
@@ -105,9 +133,13 @@ export namespace resolveObservationConflict {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isResolved: ActionParam.PrimitiveType<'boolean'>;
+    readonly isResolved?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly resolutionNote?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly resolutionDigest?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace resolveObservationConflict {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a detected conflict as resolved and records the resolution note.
+     * Marks an ObservationConflict as resolved by selecting a winning observation, computing the resolutionDigest, and setting isResolved to true.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: resolveObservationConflict.Params,
@@ -132,13 +164,15 @@ export namespace resolveObservationConflict {
 }
 
 /**
- * Marks a detected conflict as resolved and records the resolution note.
+ * Marks an ObservationConflict as resolved by selecting a winning observation, computing the resolutionDigest, and setting isResolved to true.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} affectedObservationCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} conflictingObservationA
+ * @param {ActionParam.PrimitiveType<"string">} conflictingObservationB
  * @param {ActionParam.PrimitiveType<"string">} conflictType
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [detectedAt]
@@ -146,15 +180,17 @@ export namespace resolveObservationConflict {
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isResolved
- * @param {ActionParam.PrimitiveType<"string">} [resolutionNote]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isResolved]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [resolutionDigest]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface resolveObservationConflict extends ActionDefinition<resolveObservationConflict.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'resolveObservationConflict';
-    description: 'Marks a detected conflict as resolved and records the resolution note.';
+    description: 'Marks an ObservationConflict as resolved by selecting a winning observation, computing the resolutionDigest, and setting isResolved to true.';
     displayName: 'Resolve Observation Conflict';
     modifiedEntities: {
       ObservationConflict: {

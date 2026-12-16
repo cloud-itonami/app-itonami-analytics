@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-analytics under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,45 +128,25 @@ export const objObservationRecord = defineObject({
   apiName: "ObservationRecord",
   displayName: "Observation Record",
   pluralDisplayName: "Observation Records",
-  description: "A single observation emitted by the analytics pipeline, such as a coverage gap, duplicate detection, or metrics conflation finding.",
+  description: "A single analytics observation emitted by the worker pipeline, covering attribution, coverage-gap, denominator, duplicate, missingness, method-drift, metrics-conflation, provenance",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    observationKind: str(),
-    severity: str(),
-    isResolved: bool(),
+    observationType: str(),
     emittedAt: ts(),
-    subjectKey: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objEvidenceLineage = defineObject({
-  apiName: "EvidenceLineage",
-  displayName: "Evidence Lineage",
-  pluralDisplayName: "Evidence Lineages",
-  description: "Provenance chain linking an observation back to its source data, measurement method, and any prior observations it supersedes or corroborates.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    sourceDataset: str(),
-    methodVersion: str(),
-    provenanceDiversityScore: dbl(),
-    isImmutable: bool(),
-    capturedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    severity: str(),
+    isRetracted: bool(),
+    impactScore: dbl(),
+    coMeasurementId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,7 +156,7 @@ export const objMeasurementWindow = defineObject({
   apiName: "MeasurementWindow",
   displayName: "Measurement Window",
   pluralDisplayName: "Measurement Windows",
-  description: "A time-bounded window used by the analytics pipeline to scope observations, with containment and refresh semantics.",
+  description: "A time-bounded window used by the analytics pipeline for observation containment checks, window refresh cycles, and signal currency evaluation.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -142,11 +166,42 @@ export const objMeasurementWindow = defineObject({
     windowEnd: ts(),
     isRefreshed: bool(),
     refreshCount: int(),
-    windowLabel: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastRefreshedAt: ts(),
+    containmentStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objEvidenceLineage = defineObject({
+  apiName: "EvidenceLineage",
+  displayName: "Evidence Lineage",
+  pluralDisplayName: "Evidence Lineages",
+  description: "Provenance chain linking observations to their source evidence, supporting the evidence_lineage_observation and provenance_diversity kotoba modules.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    sourceSystem: str(),
+    sourceTimestamp: ts(),
+    provenanceDiversityScore: dbl(),
+    isImmutable: bool(),
+    chainDepth: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -156,45 +211,24 @@ export const objSignalCurrency = defineObject({
   apiName: "SignalCurrency",
   displayName: "Signal Currency",
   pluralDisplayName: "Signal Currencys",
-  description: "Tracks the freshness and staleness of analytics signals, flagging observations that may no longer reflect current state.",
+  description: "Tracks the freshness and staleness state of analytics signals, evaluated by the signal_currency_observation kotoba module.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    signalKey: str(),
+    signalType: str(),
     lastSeenAt: ts(),
-    stalenessRatio: dbl(),
+    stalenessThreshold: int(),
     isStale: bool(),
     currencyScore: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objObservationConflict = defineObject({
-  apiName: "ObservationConflict",
-  displayName: "Observation Conflict",
-  pluralDisplayName: "Observation Conflicts",
-  description: "A detected conflict between two or more observations that disagree on the same subject or metric, requiring resolution.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    conflictType: str(),
-    affectedObservationCount: int(),
-    isResolved: bool(),
-    detectedAt: ts(),
-    resolutionNote: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,28 +238,58 @@ export const objRetractionRecord = defineObject({
   apiName: "RetractionRecord",
   displayName: "Retraction Record",
   pluralDisplayName: "Retraction Records",
-  description: "A record of a retracted observation, preserving the original finding while marking it as withdrawn from active analysis.",
+  description: "Formal retraction of an observation record, tracked by the retraction_observation kotoba module and the retractObservation action.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     retractedObservationId: str(),
-    retractionReason: str(),
     retractedAt: ts(),
-    isPermanent: bool(),
-    impactScore: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    retractionReason: str(),
+    isFinal: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkObservationHasEvidence = defineLink({
-  apiName: "observationHasEvidence",
+export const objObservationConflict = defineObject({
+  apiName: "ObservationConflict",
+  displayName: "Observation Conflict",
+  pluralDisplayName: "Observation Conflicts",
+  description: "Detected conflict between observation records, evaluated by the observation_conflict kotoba module and resolved via the resolveObservationConflict action.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    conflictingObservationA: str(),
+    conflictingObservationB: str(),
+    conflictType: str(),
+    detectedAt: ts(),
+    isResolved: bool(),
+    resolutionDigest: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkObservationHasEvidenceLineage = defineLink({
+  apiName: "observationHasEvidenceLineage",
   one: {
     object: objObservationRecord,
     metadata: {
@@ -247,69 +311,46 @@ export const linkObservationHasEvidence = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkEvidenceScopedToWindow = defineLink({
-  apiName: "evidenceScopedToWindow",
+export const linkMeasurementWindowContainsObservation = defineLink({
+  apiName: "measurementWindowContainsObservation",
   one: {
-    object: objEvidenceLineage,
-    metadata: {
-      apiName: "scopedWindows",
-      displayName: "scopedWindows",
-      pluralDisplayName: "scopedWindows",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objMeasurementWindow,
     metadata: {
-      apiName: "evidenceEntry",
-      displayName: "evidenceEntry",
-      pluralDisplayName: "evidenceEntry",
+      apiName: "containedObservations",
+      displayName: "containedObservations",
+      pluralDisplayName: "containedObservations",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objObservationRecord,
+    metadata: {
+      apiName: "containingWindow",
+      displayName: "containingWindow",
+      pluralDisplayName: "containingWindow",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkObservationTrackedBySignal = defineLink({
-  apiName: "observationTrackedBySignal",
+export const linkSignalCurrencyTracksObservation = defineLink({
+  apiName: "signalCurrencyTracksObservation",
   one: {
-    object: objObservationRecord,
-    metadata: {
-      apiName: "signalCurrencies",
-      displayName: "signalCurrencies",
-      pluralDisplayName: "signalCurrencies",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objSignalCurrency,
     metadata: {
-      apiName: "trackedObservation",
-      displayName: "trackedObservation",
-      pluralDisplayName: "trackedObservation",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkConflictInvolvesObservation = defineLink({
-  apiName: "conflictInvolvesObservation",
-  one: {
-    object: objObservationConflict,
-    metadata: {
-      apiName: "involvedObservations",
-      displayName: "involvedObservations",
-      pluralDisplayName: "involvedObservations",
+      apiName: "trackedObservations",
+      displayName: "trackedObservations",
+      pluralDisplayName: "trackedObservations",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objObservationRecord,
     metadata: {
-      apiName: "conflictRecord",
-      displayName: "conflictRecord",
-      pluralDisplayName: "conflictRecord",
+      apiName: "currencySignal",
+      displayName: "currencySignal",
+      pluralDisplayName: "currencySignal",
       visibility: "NORMAL",
     },
   },
@@ -330,26 +371,95 @@ export const linkRetractionTargetsObservation = defineLink({
   toMany: {
     object: objObservationRecord,
     metadata: {
-      apiName: "retractionRecord",
-      displayName: "retractionRecord",
-      pluralDisplayName: "retractionRecord",
+      apiName: "retractionSource",
+      displayName: "retractionSource",
+      pluralDisplayName: "retractionSource",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkConflictInvolvesObservation = defineLink({
+  apiName: "conflictInvolvesObservation",
+  one: {
+    object: objObservationConflict,
+    metadata: {
+      apiName: "involvedObservations",
+      displayName: "involvedObservations",
+      pluralDisplayName: "involvedObservations",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objObservationRecord,
+    metadata: {
+      apiName: "conflictSubject",
+      displayName: "conflictSubject",
+      pluralDisplayName: "conflictSubject",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "analyticsObservationGovernanceToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "analyticsObservationGovernanceGovernedRecords",
+      displayName: "analyticsObservationGovernanceGovernedRecords",
+      pluralDisplayName: "analyticsObservationGovernanceGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objObservationRecord,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "analyticsObservationGovernanceToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "analyticsObservationGovernanceDomainItems",
+      displayName: "analyticsObservationGovernanceDomainItems",
+      pluralDisplayName: "analyticsObservationGovernanceDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objObservationRecord,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionEmitObservation = defineCreateObjectAction({
   objectType: objObservationRecord,
   apiName: "emit-observation",
   displayName: "Emit Observation",
-  description: "Creates a new observation record in the analytics pipeline, assigning a severity and subject key.",
+  description: "Creates a new ObservationRecord from the analytics worker pipeline, computing the validationDigest and setting the initial executionMode based on the governed admission policy.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    observationKind: reqStr(),
+    observationType: reqStr(),
+    emittedAt: reqTs(),
     severity: reqStr(),
-    isResolved: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -358,17 +468,17 @@ export const actionEmitObservation = defineCreateObjectAction({
   },
 });
 
-export const actionResolveObservationConflict = defineCreateObjectAction({
-  objectType: objObservationConflict,
-  apiName: "resolve-observation-conflict",
-  displayName: "Resolve Observation Conflict",
-  description: "Marks a detected conflict as resolved and records the resolution note.",
+export const actionFlagSignalStaleness = defineCreateObjectAction({
+  objectType: objSignalCurrency,
+  apiName: "flag-signal-staleness",
+  displayName: "Flag Signal Staleness",
+  description: "Evaluates the stalenessThreshold against lastSeenAt and sets isStale to true when the signal has exceeded its freshness window, triggering downstream alerting.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    conflictType: reqStr(),
-    affectedObservationCount: reqInt(),
-    isResolved: reqBool(),
+    signalType: reqStr(),
+    lastSeenAt: reqTs(),
+    stalenessThreshold: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -381,7 +491,7 @@ export const actionRefreshMeasurementWindow = defineCreateObjectAction({
   objectType: objMeasurementWindow,
   apiName: "refresh-measurement-window",
   displayName: "Refresh Measurement Window",
-  description: "Extends or resets a measurement window, incrementing the refresh count.",
+  description: "Extends the windowEnd of a MeasurementWindow, increments refreshCount, updates lastRefreshedAt, and re-evaluates containmentStatus for all contained observations.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -396,17 +506,17 @@ export const actionRefreshMeasurementWindow = defineCreateObjectAction({
   },
 });
 
-export const actionRetractObservation = defineCreateObjectAction({
-  objectType: objRetractionRecord,
-  apiName: "retract-observation",
-  displayName: "Retract Observation",
-  description: "Creates a retraction record for an existing observation, preserving the original finding.",
+export const actionResolveObservationConflict = defineCreateObjectAction({
+  objectType: objObservationConflict,
+  apiName: "resolve-observation-conflict",
+  displayName: "Resolve Observation Conflict",
+  description: "Marks an ObservationConflict as resolved by selecting a winning observation, computing the resolutionDigest, and setting isResolved to true.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    retractedObservationId: reqStr(),
-    retractionReason: reqStr(),
-    retractedAt: reqTs(),
+    conflictingObservationA: reqStr(),
+    conflictingObservationB: reqStr(),
+    conflictType: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -415,17 +525,17 @@ export const actionRetractObservation = defineCreateObjectAction({
   },
 });
 
-export const actionFlagSignalStaleness = defineCreateObjectAction({
-  objectType: objSignalCurrency,
-  apiName: "flag-signal-staleness",
-  displayName: "Flag Signal Staleness",
-  description: "Updates the staleness ratio and currency score for a tracked signal.",
+export const actionRetractObservation = defineCreateObjectAction({
+  objectType: objRetractionRecord,
+  apiName: "retract-observation",
+  displayName: "Retract Observation",
+  description: "Creates a RetractionRecord targeting an existing ObservationRecord, sets isRetracted on the source observation, and records the retractionReason and retractedAt timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    signalKey: reqStr(),
-    lastSeenAt: reqTs(),
-    stalenessRatio: reqDbl(),
+    retractedObservationId: reqStr(),
+    retractedAt: reqTs(),
+    retractionReason: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

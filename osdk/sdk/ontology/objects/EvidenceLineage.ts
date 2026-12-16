@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ObservationRecord } from './ObservationRecord.js';
-import type { MeasurementWindow } from './MeasurementWindow.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,21 +17,23 @@ import type {
 
 export namespace EvidenceLineage {
   export type PropertyKeys =
-    | 'capturedAt'
+    | 'canonicalTargetId'
+    | 'chainDepth'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isImmutable'
-    | 'methodVersion'
+    | 'ontologyVerificationState'
     | 'provenanceDiversityScore'
-    | 'sourceDataset'
+    | 'repositoryAnchorId'
+    | 'sourceSystem'
+    | 'sourceTimestamp'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly scopedWindows: MeasurementWindow.ObjectSet;
     readonly sourceObservation: $SingleLinkAccessor<ObservationRecord>;
   }
 
@@ -40,9 +41,15 @@ export namespace EvidenceLineage {
     /**
      *   property status: active
      *
-     *   display name: 'CapturedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly capturedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ChainDepth'
+     */
+    readonly chainDepth: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -82,9 +89,9 @@ export namespace EvidenceLineage {
     /**
      *   property status: active
      *
-     *   display name: 'MethodVersion'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly methodVersion: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -94,9 +101,21 @@ export namespace EvidenceLineage {
     /**
      *   property status: active
      *
-     *   display name: 'SourceDataset'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceDataset: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceSystem'
+     */
+    readonly sourceSystem: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceTimestamp'
+     */
+    readonly sourceTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +158,7 @@ export interface EvidenceLineage extends $ObjectTypeDefinition {
     strictProps: EvidenceLineage.StrictProps;
     requiredProps: 'entityId';
     apiName: 'EvidenceLineage';
-    description: 'Provenance chain linking an observation back to its source data, measurement method, and any prior observations it supersedes or corroborates.';
+    description: 'Provenance chain linking observations to their source evidence, supporting the evidence_lineage_observation and provenance_diversity kotoba modules.';
     displayName: 'Evidence Lineage';
     icon: {
       type: 'blueprint';
@@ -148,13 +167,12 @@ export interface EvidenceLineage extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      scopedWindows: $ObjectMetadata.Link<MeasurementWindow, true>;
       sourceObservation: $ObjectMetadata.Link<ObservationRecord, false>;
     };
     pluralDisplayName: '';
@@ -164,9 +182,15 @@ export interface EvidenceLineage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CapturedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      capturedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ChainDepth'
+       */
+      chainDepth: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,9 +230,9 @@ export interface EvidenceLineage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MethodVersion'
+       *   display name: 'OntologyVerificationState'
        */
-      methodVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,9 +242,21 @@ export interface EvidenceLineage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SourceDataset'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceDataset: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceSystem'
+       */
+      sourceSystem: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceTimestamp'
+       */
+      sourceTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

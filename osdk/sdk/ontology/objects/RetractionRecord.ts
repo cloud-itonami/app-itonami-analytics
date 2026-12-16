@@ -17,13 +17,15 @@ import type {
 
 export namespace RetractionRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'impactScore'
-    | 'isPermanent'
+    | 'isFinal'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'retractedAt'
     | 'retractedObservationId'
     | 'retractionReason'
@@ -35,6 +37,12 @@ export namespace RetractionRecord {
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,15 +76,21 @@ export namespace RetractionRecord {
     /**
      *   property status: active
      *
-     *   display name: 'ImpactScore'
+     *   display name: 'IsFinal'
      */
-    readonly impactScore: $PropType['double'] | undefined;
+    readonly isFinal: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsPermanent'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isPermanent: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface RetractionRecord extends $ObjectTypeDefinition {
     strictProps: RetractionRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RetractionRecord';
-    description: 'A record of a retracted observation, preserving the original finding while marking it as withdrawn from active analysis.';
+    description: 'Formal retraction of an observation record, tracked by the retraction_observation kotoba module and the retractObservation action.';
     displayName: 'Retraction Record';
     icon: {
       type: 'blueprint';
@@ -146,10 +160,10 @@ export interface RetractionRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       retractedObservations: $ObjectMetadata.Link<ObservationRecord, true>;
@@ -158,6 +172,12 @@ export interface RetractionRecord extends $ObjectTypeDefinition {
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,15 +211,21 @@ export interface RetractionRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ImpactScore'
+       *   display name: 'IsFinal'
        */
-      impactScore: $PropertyDef<'double', 'nullable', 'single'>;
+      isFinal: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsPermanent'
+       *   display name: 'OntologyVerificationState'
        */
-      isPermanent: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
