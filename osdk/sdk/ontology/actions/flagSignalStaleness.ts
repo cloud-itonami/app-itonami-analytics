@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace flagSignalStaleness {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -59,17 +65,29 @@ export namespace flagSignalStaleness {
       nullable: false;
       type: 'timestamp';
     };
-    signalKey: {
-      displayName: 'SignalKey';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    signalType: {
+      displayName: 'SignalType';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    stalenessRatio: {
-      displayName: 'StalenessRatio';
+    stalenessThreshold: {
+      displayName: 'StalenessThreshold';
       multiplicity: false;
       nullable: false;
-      type: 'double';
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,9 +104,11 @@ export namespace flagSignalStaleness {
   };
 
   /**
-   * Updates the staleness ratio and currency score for a tracked signal.
+   * Evaluates the stalenessThreshold against lastSeenAt and sets isStale to true when the signal has exceeded its freshness window, triggering downstream alerting.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly currencyScore?: ActionParam.PrimitiveType<'double'> | null;
@@ -105,9 +125,13 @@ export namespace flagSignalStaleness {
 
     readonly lastSeenAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly signalKey: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly stalenessRatio: ActionParam.PrimitiveType<'double'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly signalType: ActionParam.PrimitiveType<'string'>;
+
+    readonly stalenessThreshold: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace flagSignalStaleness {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Updates the staleness ratio and currency score for a tracked signal.
+     * Evaluates the stalenessThreshold against lastSeenAt and sets isStale to true when the signal has exceeded its freshness window, triggering downstream alerting.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: flagSignalStaleness.Params,
@@ -132,12 +156,13 @@ export namespace flagSignalStaleness {
 }
 
 /**
- * Updates the staleness ratio and currency score for a tracked signal.
+ * Evaluates the stalenessThreshold against lastSeenAt and sets isStale to true when the signal has exceeded its freshness window, triggering downstream alerting.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"double">} [currencyScore]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
@@ -146,15 +171,17 @@ export namespace flagSignalStaleness {
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isStale]
  * @param {ActionParam.PrimitiveType<"timestamp">} lastSeenAt
- * @param {ActionParam.PrimitiveType<"string">} signalKey
- * @param {ActionParam.PrimitiveType<"double">} stalenessRatio
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} signalType
+ * @param {ActionParam.PrimitiveType<"integer">} stalenessThreshold
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface flagSignalStaleness extends ActionDefinition<flagSignalStaleness.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'flagSignalStaleness';
-    description: 'Updates the staleness ratio and currency score for a tracked signal.';
+    description: 'Evaluates the stalenessThreshold against lastSeenAt and sets isStale to true when the signal has exceeded its freshness window, triggering downstream alerting.';
     displayName: 'Flag Signal Staleness';
     modifiedEntities: {
       SignalCurrency: {

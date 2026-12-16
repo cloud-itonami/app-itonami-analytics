@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace emitObservation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    coMeasurementId: {
+      displayName: 'CoMeasurementId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -26,7 +38,7 @@ export namespace emitObservation {
     emittedAt: {
       displayName: 'EmittedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
     entityId: {
@@ -47,28 +59,40 @@ export namespace emitObservation {
       nullable: false;
       type: 'string';
     };
-    isResolved: {
-      displayName: 'IsResolved';
+    impactScore: {
+      displayName: 'ImpactScore';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'double';
+    };
+    isRetracted: {
+      displayName: 'IsRetracted';
+      multiplicity: false;
+      nullable: true;
       type: 'boolean';
     };
-    observationKind: {
-      displayName: 'ObservationKind';
+    observationType: {
+      displayName: 'ObservationType';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     severity: {
       displayName: 'Severity';
       multiplicity: false;
       nullable: false;
-      type: 'string';
-    };
-    subjectKey: {
-      displayName: 'SubjectKey';
-      multiplicity: false;
-      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,14 +110,18 @@ export namespace emitObservation {
   };
 
   /**
-   * Creates a new observation record in the analytics pipeline, assigning a severity and subject key.
+   * Creates a new ObservationRecord from the analytics worker pipeline, computing the validationDigest and setting the initial executionMode based on the governed admission policy.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly coMeasurementId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly emittedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly emittedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -101,13 +129,17 @@ export namespace emitObservation {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isResolved: ActionParam.PrimitiveType<'boolean'>;
+    readonly impactScore?: ActionParam.PrimitiveType<'double'> | null;
 
-    readonly observationKind: ActionParam.PrimitiveType<'string'>;
+    readonly isRetracted?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly observationType: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly severity: ActionParam.PrimitiveType<'string'>;
-
-    readonly subjectKey?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace emitObservation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new observation record in the analytics pipeline, assigning a severity and subject key.
+     * Creates a new ObservationRecord from the analytics worker pipeline, computing the validationDigest and setting the initial executionMode based on the governed admission policy.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: emitObservation.Params,
@@ -132,29 +164,33 @@ export namespace emitObservation {
 }
 
 /**
- * Creates a new observation record in the analytics pipeline, assigning a severity and subject key.
+ * Creates a new ObservationRecord from the analytics worker pipeline, computing the validationDigest and setting the initial executionMode based on the governed admission policy.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [coMeasurementId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"timestamp">} [emittedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} emittedAt
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isResolved
- * @param {ActionParam.PrimitiveType<"string">} observationKind
+ * @param {ActionParam.PrimitiveType<"double">} [impactScore]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isRetracted]
+ * @param {ActionParam.PrimitiveType<"string">} observationType
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} severity
- * @param {ActionParam.PrimitiveType<"string">} [subjectKey]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface emitObservation extends ActionDefinition<emitObservation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'emitObservation';
-    description: 'Creates a new observation record in the analytics pipeline, assigning a severity and subject key.';
+    description: 'Creates a new ObservationRecord from the analytics worker pipeline, computing the validationDigest and setting the initial executionMode based on the governed admission policy.';
     displayName: 'Emit Observation';
     modifiedEntities: {
       ObservationRecord: {

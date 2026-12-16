@@ -17,6 +17,7 @@ import type {
 
 export namespace SignalCurrency {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'currencyScore'
     | 'egressPermitted'
@@ -25,16 +26,24 @@ export namespace SignalCurrency {
     | 'governanceStatus'
     | 'isStale'
     | 'lastSeenAt'
-    | 'signalKey'
-    | 'stalenessRatio'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'signalType'
+    | 'stalenessThreshold'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly trackedObservation: $SingleLinkAccessor<ObservationRecord>;
+    readonly trackedObservations: ObservationRecord.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +95,27 @@ export namespace SignalCurrency {
     /**
      *   property status: active
      *
-     *   display name: 'SignalKey'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly signalKey: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StalenessRatio'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly stalenessRatio: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SignalType'
+     */
+    readonly signalType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StalenessThreshold'
+     */
+    readonly stalenessThreshold: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface SignalCurrency extends $ObjectTypeDefinition {
     strictProps: SignalCurrency.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SignalCurrency';
-    description: 'Tracks the freshness and staleness of analytics signals, flagging observations that may no longer reflect current state.';
+    description: 'Tracks the freshness and staleness state of analytics signals, evaluated by the signal_currency_observation kotoba module.';
     displayName: 'Signal Currency';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,24 @@ export interface SignalCurrency extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      trackedObservation: $ObjectMetadata.Link<ObservationRecord, false>;
+      trackedObservations: $ObjectMetadata.Link<ObservationRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +236,27 @@ export interface SignalCurrency extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SignalKey'
+       *   display name: 'OntologyVerificationState'
        */
-      signalKey: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StalenessRatio'
+       *   display name: 'RepositoryAnchorId'
        */
-      stalenessRatio: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SignalType'
+       */
+      signalType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StalenessThreshold'
+       */
+      stalenessThreshold: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -2,9 +2,12 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { EvidenceLineage } from './EvidenceLineage.js';
+import type { MeasurementWindow } from './MeasurementWindow.js';
 import type { SignalCurrency } from './SignalCurrency.js';
-import type { ObservationConflict } from './ObservationConflict.js';
 import type { RetractionRecord } from './RetractionRecord.js';
+import type { ObservationConflict } from './ObservationConflict.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,27 +23,46 @@ import type {
 
 export namespace ObservationRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'coMeasurementId'
     | 'createdAt'
     | 'egressPermitted'
     | 'emittedAt'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isResolved'
-    | 'observationKind'
+    | 'impactScore'
+    | 'isRetracted'
+    | 'observationType'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'severity'
-    | 'subjectKey'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly conflictRecord: $SingleLinkAccessor<ObservationConflict>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly conflictSubject: $SingleLinkAccessor<ObservationConflict>;
+    readonly containingWindow: $SingleLinkAccessor<MeasurementWindow>;
+    readonly currencySignal: $SingleLinkAccessor<SignalCurrency>;
     readonly evidenceLineages: EvidenceLineage.ObjectSet;
-    readonly retractionRecord: $SingleLinkAccessor<RetractionRecord>;
-    readonly signalCurrencies: SignalCurrency.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly retractionSource: $SingleLinkAccessor<RetractionRecord>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CoMeasurementId'
+     */
+    readonly coMeasurementId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,27 +102,39 @@ export namespace ObservationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsResolved'
+     *   display name: 'ImpactScore'
      */
-    readonly isResolved: $PropType['boolean'] | undefined;
+    readonly impactScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ObservationKind'
+     *   display name: 'IsRetracted'
      */
-    readonly observationKind: $PropType['string'] | undefined;
+    readonly isRetracted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ObservationType'
+     */
+    readonly observationType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'Severity'
      */
     readonly severity: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SubjectKey'
-     */
-    readonly subjectKey: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -143,7 +177,7 @@ export interface ObservationRecord extends $ObjectTypeDefinition {
     strictProps: ObservationRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ObservationRecord';
-    description: 'A single observation emitted by the analytics pipeline, such as a coverage gap, duplicate detection, or metrics conflation finding.';
+    description: 'A single analytics observation emitted by the worker pipeline, covering attribution, coverage-gap, denominator, duplicate, missingness, method-drift, metrics-conflation, provenance';
     displayName: 'Observation Record';
     icon: {
       type: 'blueprint';
@@ -152,21 +186,36 @@ export interface ObservationRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      conflictRecord: $ObjectMetadata.Link<ObservationConflict, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      conflictSubject: $ObjectMetadata.Link<ObservationConflict, false>;
+      containingWindow: $ObjectMetadata.Link<MeasurementWindow, false>;
+      currencySignal: $ObjectMetadata.Link<SignalCurrency, false>;
       evidenceLineages: $ObjectMetadata.Link<EvidenceLineage, true>;
-      retractionRecord: $ObjectMetadata.Link<RetractionRecord, false>;
-      signalCurrencies: $ObjectMetadata.Link<SignalCurrency, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      retractionSource: $ObjectMetadata.Link<RetractionRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CoMeasurementId'
+       */
+      coMeasurementId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,27 +255,39 @@ export interface ObservationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsResolved'
+       *   display name: 'ImpactScore'
        */
-      isResolved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      impactScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ObservationKind'
+       *   display name: 'IsRetracted'
        */
-      observationKind: $PropertyDef<'string', 'nullable', 'single'>;
+      isRetracted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ObservationType'
+       */
+      observationType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'Severity'
        */
       severity: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SubjectKey'
-       */
-      subjectKey: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

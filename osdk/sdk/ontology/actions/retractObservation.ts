@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace retractObservation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,17 +47,23 @@ export namespace retractObservation {
       nullable: false;
       type: 'string';
     };
-    impactScore: {
-      displayName: 'ImpactScore';
-      multiplicity: false;
-      nullable: true;
-      type: 'double';
-    };
-    isPermanent: {
-      displayName: 'IsPermanent';
+    isFinal: {
+      displayName: 'IsFinal';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     retractedAt: {
       displayName: 'RetractedAt';
@@ -86,9 +98,11 @@ export namespace retractObservation {
   };
 
   /**
-   * Creates a retraction record for an existing observation, preserving the original finding.
+   * Creates a RetractionRecord targeting an existing ObservationRecord, sets isRetracted on the source observation, and records the retractionReason and retractedAt timestamp.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,9 +113,11 @@ export namespace retractObservation {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly impactScore?: ActionParam.PrimitiveType<'double'> | null;
+    readonly isFinal?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly isPermanent?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly retractedAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -117,7 +133,7 @@ export namespace retractObservation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a retraction record for an existing observation, preserving the original finding.
+     * Creates a RetractionRecord targeting an existing ObservationRecord, sets isRetracted on the source observation, and records the retractionReason and retractedAt timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: retractObservation.Params,
@@ -132,19 +148,21 @@ export namespace retractObservation {
 }
 
 /**
- * Creates a retraction record for an existing observation, preserving the original finding.
+ * Creates a RetractionRecord targeting an existing ObservationRecord, sets isRetracted on the source observation, and records the retractionReason and retractedAt timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"double">} [impactScore]
- * @param {ActionParam.PrimitiveType<"boolean">} [isPermanent]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isFinal]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} retractedAt
  * @param {ActionParam.PrimitiveType<"string">} retractedObservationId
  * @param {ActionParam.PrimitiveType<"string">} retractionReason
@@ -154,7 +172,7 @@ export namespace retractObservation {
 export interface retractObservation extends ActionDefinition<retractObservation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'retractObservation';
-    description: 'Creates a retraction record for an existing observation, preserving the original finding.';
+    description: 'Creates a RetractionRecord targeting an existing ObservationRecord, sets isRetracted on the source observation, and records the retractionReason and retractedAt timestamp.';
     displayName: 'Retract Observation';
     modifiedEntities: {
       RetractionRecord: {

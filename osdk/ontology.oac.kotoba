@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.analyticsobservationregistry.ontology
+(ontology cloud.itonami.analyticsobservationgovernance.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-analytics")
-  (:iri-base "https://itonami.cloud/ns/analytics-observation-registry#")
+  (:iri-base "https://itonami.cloud/ns/analytics-observation-governance#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :analytics-observation-registry/ObservationRecord
+  (class :analytics-observation-governance/ObservationRecord
     (:extends [:kotoba/Resource])
-    (:implements [:analytics-observation-registry/DomainGovernedArtifact])
-    (:primary-key :analytics-observation-registry/entityId)
-    (:required [:analytics-observation-registry/entityId :analytics-observation-registry/observationKind :analytics-observation-registry/severity :analytics-observation-registry/isResolved :analytics-observation-registry/emittedAt :analytics-observation-registry/subjectKey])
-    (:invariant "An ObservationRecord, once emitted, must never have its observationKind or subjectKey mutated; only isResolved may change.")
-    (:meaning "governs the creation and immutability of observation records"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :analytics-observation-governance/entityId)
+    (:required [:analytics-observation-governance/entityId :analytics-observation-governance/observationType :analytics-observation-governance/emittedAt :analytics-observation-governance/severity :analytics-observation-governance/isRetracted :analytics-observation-governance/impactScore :analytics-observation-governance/coMeasurementId])
+    (:invariant "An observation with egressPermitted=false must never transition to VALIDATE_AND_EXECUTE mode regardless of validationDigest.")
+    (:meaning "Governs whether an observation is admitted in VALIDATE_ONLY or VALIDATE_AND_EXECUTE mode based on the validationDigest and egressPermitted p"))
 
-  (class :analytics-observation-registry/EvidenceLineage
+  (class :analytics-observation-governance/MeasurementWindow
     (:extends [:kotoba/Resource])
-    (:implements [:analytics-observation-registry/DomainGovernedArtifact])
-    (:primary-key :analytics-observation-registry/entityId)
-    (:required [:analytics-observation-registry/entityId :analytics-observation-registry/sourceDataset :analytics-observation-registry/methodVersion :analytics-observation-registry/provenanceDiversityScore :analytics-observation-registry/isImmutable :analytics-observation-registry/capturedAt])
-    (:invariant "Every EvidenceLineage must reference a sourceDataset and methodVersion; provenanceDiversityScore must be in [0.0, 1.0].")
-    (:meaning "ensures traceability from observation back to source data"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :analytics-observation-governance/entityId)
+    (:required [:analytics-observation-governance/entityId :analytics-observation-governance/windowStart :analytics-observation-governance/windowEnd :analytics-observation-governance/isRefreshed :analytics-observation-governance/refreshCount :analytics-observation-governance/lastRefreshedAt :analytics-observation-governance/containmentStatus])
+    (:invariant "For every ObservationRecord linked to a MeasurementWindow, emittedAt >= windowStart AND emittedAt <= windowEnd.")
+    (:meaning "Ensures that every ObservationRecord's emittedAt falls within the windowStart and windowEnd of its containing MeasurementWindow."))
 
-  (class :analytics-observation-registry/MeasurementWindow
+  (class :analytics-observation-governance/EvidenceLineage
     (:extends [:kotoba/Resource])
-    (:implements [:analytics-observation-registry/DomainGovernedArtifact])
-    (:primary-key :analytics-observation-registry/entityId)
-    (:required [:analytics-observation-registry/entityId :analytics-observation-registry/windowStart :analytics-observation-registry/windowEnd :analytics-observation-registry/isRefreshed :analytics-observation-registry/refreshCount :analytics-observation-registry/windowLabel])
-    (:invariant "windowStart must be strictly before windowEnd; refreshCount must be non-negative.")
-    (:meaning "enforces temporal bounds on measurement windows"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :analytics-observation-governance/entityId)
+    (:required [:analytics-observation-governance/entityId :analytics-observation-governance/sourceSystem :analytics-observation-governance/sourceTimestamp :analytics-observation-governance/provenanceDiversityScore :analytics-observation-governance/isImmutable :analytics-observation-governance/chainDepth])
+    (:invariant "If an ObservationRecord.isRetracted is true, no property mutation is permitted on that record except isRetracted itself.")
+    (:meaning "Prevents modification of ObservationRecords that have been formally retracted, enforcing the immutability_observation kotoba module's contra"))
 
-  (class :analytics-observation-registry/SignalCurrency
+  (class :analytics-observation-governance/SignalCurrency
     (:extends [:kotoba/Resource])
-    (:implements [:analytics-observation-registry/DomainGovernedArtifact])
-    (:primary-key :analytics-observation-registry/entityId)
-    (:required [:analytics-observation-registry/entityId :analytics-observation-registry/signalKey :analytics-observation-registry/lastSeenAt :analytics-observation-registry/stalenessRatio :analytics-observation-registry/isStale :analytics-observation-registry/currencyScore])
-    (:invariant "stalenessRatio must be >= 0.0; isStale must be true if and only if stalenessRatio > 1.0.")
-    (:meaning "monitors freshness of analytics signals"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :analytics-observation-governance/entityId)
+    (:required [:analytics-observation-governance/entityId :analytics-observation-governance/signalType :analytics-observation-governance/lastSeenAt :analytics-observation-governance/stalenessThreshold :analytics-observation-governance/isStale :analytics-observation-governance/currencyScore])
+    (:invariant "currencyScore must be monotonically decreasing as (now - lastSeenAt) increases, and isStale must be true whenever currencyScore falls below")
+    (:meaning "Computes and maintains the currencyScore for each SignalCurrency based on elapsed time since lastSeenAt relative to stalenessThreshold."))
 
-  (class :analytics-observation-registry/ObservationConflict
+  (class :analytics-observation-governance/RetractionRecord
     (:extends [:kotoba/Resource])
-    (:implements [:analytics-observation-registry/DomainGovernedArtifact])
-    (:primary-key :analytics-observation-registry/entityId)
-    (:required [:analytics-observation-registry/entityId :analytics-observation-registry/conflictType :analytics-observation-registry/affectedObservationCount :analytics-observation-registry/isResolved :analytics-observation-registry/detectedAt :analytics-observation-registry/resolutionNote])
-    (:invariant "A conflict with isResolved=true must have a non-empty resolutionNote; affectedObservationCount must be >= 2.")
-    (:meaning "manages lifecycle of detected observation conflicts"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :analytics-observation-governance/entityId)
+    (:required [:analytics-observation-governance/entityId :analytics-observation-governance/retractedObservationId :analytics-observation-governance/retractedAt :analytics-observation-governance/retractionReason :analytics-observation-governance/isFinal])
+    (:invariant "For any pair of ObservationRecords (A, B), there exists at most one ObservationConflict where conflictingObservationA=A AND conflictingObser")
+    (:meaning "Guarantees that at most one ObservationConflict can be active (isResolved=false) for any given pair of ObservationRecords."))
 
-  (class :analytics-observation-registry/RetractionRecord
+  (class :analytics-observation-governance/ObservationConflict
     (:extends [:kotoba/Resource])
-    (:implements [:analytics-observation-registry/DomainGovernedArtifact])
-    (:primary-key :analytics-observation-registry/entityId)
-    (:required [:analytics-observation-registry/entityId :analytics-observation-registry/retractedObservationId :analytics-observation-registry/retractionReason :analytics-observation-registry/retractedAt :analytics-observation-registry/isPermanent :analytics-observation-registry/impactScore])
-    (:invariant "A RetractionRecord with isPermanent=true must not be reversed; retractedAt must not be before the original observation's emittedAt.")
-    (:meaning "preserves audit trail of retracted observations"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :analytics-observation-governance/entityId)
+    (:required [:analytics-observation-governance/entityId :analytics-observation-governance/conflictingObservationA :analytics-observation-governance/conflictingObservationB :analytics-observation-governance/conflictType :analytics-observation-governance/detectedAt :analytics-observation-governance/isResolved :analytics-observation-governance/resolutionDigest])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "Detected conflict between observation records, evaluated by the observation_conflict kotoba module and resolved via the resolveObservationConflict action."))
 
-  (relation :analytics-observation-registry/observationHasEvidence
-    (:from :analytics-observation-registry/ObservationRecord)
-    (:to :analytics-observation-registry/EvidenceLineage)
-    (:foreign-key :analytics-observation-registry/entityId))
+  (relation :analytics-observation-governance/observationHasEvidenceLineage
+    (:from :analytics-observation-governance/ObservationRecord)
+    (:to :analytics-observation-governance/EvidenceLineage)
+    (:foreign-key :analytics-observation-governance/entityId))
 
-  (relation :analytics-observation-registry/evidenceScopedToWindow
-    (:from :analytics-observation-registry/EvidenceLineage)
-    (:to :analytics-observation-registry/MeasurementWindow)
-    (:foreign-key :analytics-observation-registry/entityId))
+  (relation :analytics-observation-governance/measurementWindowContainsObservation
+    (:from :analytics-observation-governance/MeasurementWindow)
+    (:to :analytics-observation-governance/ObservationRecord)
+    (:foreign-key :analytics-observation-governance/entityId))
 
-  (relation :analytics-observation-registry/observationTrackedBySignal
-    (:from :analytics-observation-registry/ObservationRecord)
-    (:to :analytics-observation-registry/SignalCurrency)
-    (:foreign-key :analytics-observation-registry/entityId))
+  (relation :analytics-observation-governance/signalCurrencyTracksObservation
+    (:from :analytics-observation-governance/SignalCurrency)
+    (:to :analytics-observation-governance/ObservationRecord)
+    (:foreign-key :analytics-observation-governance/entityId))
 
-  (relation :analytics-observation-registry/conflictInvolvesObservation
-    (:from :analytics-observation-registry/ObservationConflict)
-    (:to :analytics-observation-registry/ObservationRecord)
-    (:foreign-key :analytics-observation-registry/entityId))
+  (relation :analytics-observation-governance/retractionTargetsObservation
+    (:from :analytics-observation-governance/RetractionRecord)
+    (:to :analytics-observation-governance/ObservationRecord)
+    (:foreign-key :analytics-observation-governance/entityId))
 
-  (relation :analytics-observation-registry/retractionTargetsObservation
-    (:from :analytics-observation-registry/RetractionRecord)
-    (:to :analytics-observation-registry/ObservationRecord)
-    (:foreign-key :analytics-observation-registry/entityId))
+  (relation :analytics-observation-governance/conflictInvolvesObservation
+    (:from :analytics-observation-governance/ObservationConflict)
+    (:to :analytics-observation-governance/ObservationRecord)
+    (:foreign-key :analytics-observation-governance/entityId))
 
-  (action :analytics-observation-registry/emit-observation
-    (:target :analytics-observation-registry/ObservationRecord)
+  (cross-relation :analytics-observation-governance/analyticsObservationGovernanceToRepositoryAnchor
+    (:from :analytics-observation-governance/ObservationRecord)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :analytics-observation-governance/repositoryAnchorId))
+
+  (cross-relation :analytics-observation-governance/analyticsObservationGovernanceToCanonicalParent
+    (:from :analytics-observation-governance/ObservationRecord)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :analytics-observation-governance/canonicalTargetId))
+
+  (action :analytics-observation-governance/emit-observation
+    (:target :analytics-observation-governance/ObservationRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new observation record in the analytics pipeline, assigning a severity and subject key."))
+    (:meaning "Creates a new ObservationRecord from the analytics worker pipeline, computing the validationDigest and setting the initial executionMode based on the governed admission policy."))
 
-  (action :analytics-observation-registry/resolve-observation-conflict
-    (:target :analytics-observation-registry/ObservationConflict)
+  (action :analytics-observation-governance/flag-signal-staleness
+    (:target :analytics-observation-governance/SignalCurrency)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a detected conflict as resolved and records the resolution note."))
+    (:meaning "Evaluates the stalenessThreshold against lastSeenAt and sets isStale to true when the signal has exceeded its freshness window, triggering downstream alerting."))
 
-  (action :analytics-observation-registry/refresh-measurement-window
-    (:target :analytics-observation-registry/MeasurementWindow)
+  (action :analytics-observation-governance/refresh-measurement-window
+    (:target :analytics-observation-governance/MeasurementWindow)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Extends or resets a measurement window, incrementing the refresh count."))
+    (:meaning "Extends the windowEnd of a MeasurementWindow, increments refreshCount, updates lastRefreshedAt, and re-evaluates containmentStatus for all contained observations."))
 
-  (action :analytics-observation-registry/retract-observation
-    (:target :analytics-observation-registry/RetractionRecord)
+  (action :analytics-observation-governance/resolve-observation-conflict
+    (:target :analytics-observation-governance/ObservationConflict)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a retraction record for an existing observation, preserving the original finding."))
+    (:meaning "Marks an ObservationConflict as resolved by selecting a winning observation, computing the resolutionDigest, and setting isResolved to true."))
 
-  (action :analytics-observation-registry/flag-signal-staleness
-    (:target :analytics-observation-registry/SignalCurrency)
+  (action :analytics-observation-governance/retract-observation
+    (:target :analytics-observation-governance/RetractionRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Updates the staleness ratio and currency score for a tracked signal."))
+    (:meaning "Creates a RetractionRecord targeting an existing ObservationRecord, sets isRetracted on the source observation, and records the retractionReason and retractedAt timestamp."))
 
 )

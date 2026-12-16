@@ -17,7 +17,9 @@ import type {
 
 export namespace ObservationConflict {
   export type PropertyKeys =
-    | 'affectedObservationCount'
+    | 'canonicalTargetId'
+    | 'conflictingObservationA'
+    | 'conflictingObservationB'
     | 'conflictType'
     | 'createdAt'
     | 'detectedAt'
@@ -26,7 +28,9 @@ export namespace ObservationConflict {
     | 'executionMode'
     | 'governanceStatus'
     | 'isResolved'
-    | 'resolutionNote'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'resolutionDigest'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -38,9 +42,21 @@ export namespace ObservationConflict {
     /**
      *   property status: active
      *
-     *   display name: 'AffectedObservationCount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly affectedObservationCount: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConflictingObservationA'
+     */
+    readonly conflictingObservationA: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConflictingObservationB'
+     */
+    readonly conflictingObservationB: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +108,21 @@ export namespace ObservationConflict {
     /**
      *   property status: active
      *
-     *   display name: 'ResolutionNote'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly resolutionNote: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResolutionDigest'
+     */
+    readonly resolutionDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface ObservationConflict extends $ObjectTypeDefinition {
     strictProps: ObservationConflict.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ObservationConflict';
-    description: 'A detected conflict between two or more observations that disagree on the same subject or metric, requiring resolution.';
+    description: 'Detected conflict between observation records, evaluated by the observation_conflict kotoba module and resolved via the resolveObservationConflict action.';
     displayName: 'Observation Conflict';
     icon: {
       type: 'blueprint';
@@ -146,10 +174,10 @@ export interface ObservationConflict extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       involvedObservations: $ObjectMetadata.Link<ObservationRecord, true>;
@@ -161,9 +189,21 @@ export interface ObservationConflict extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AffectedObservationCount'
+       *   display name: 'CanonicalTargetId'
        */
-      affectedObservationCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConflictingObservationA'
+       */
+      conflictingObservationA: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConflictingObservationB'
+       */
+      conflictingObservationB: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +255,21 @@ export interface ObservationConflict extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ResolutionNote'
+       *   display name: 'OntologyVerificationState'
        */
-      resolutionNote: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResolutionDigest'
+       */
+      resolutionDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

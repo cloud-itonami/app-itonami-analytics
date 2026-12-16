@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace refreshMeasurementWindow {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    containmentStatus: {
+      displayName: 'ContainmentStatus';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,11 +59,29 @@ export namespace refreshMeasurementWindow {
       nullable: false;
       type: 'boolean';
     };
+    lastRefreshedAt: {
+      displayName: 'LastRefreshedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     refreshCount: {
       displayName: 'RefreshCount';
       multiplicity: false;
       nullable: true;
       type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -71,12 +101,6 @@ export namespace refreshMeasurementWindow {
       nullable: false;
       type: 'timestamp';
     };
-    windowLabel: {
-      displayName: 'WindowLabel';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     windowStart: {
       displayName: 'WindowStart';
       multiplicity: false;
@@ -86,9 +110,13 @@ export namespace refreshMeasurementWindow {
   };
 
   /**
-   * Extends or resets a measurement window, incrementing the refresh count.
+   * Extends the windowEnd of a MeasurementWindow, increments refreshCount, updates lastRefreshedAt, and re-evaluates containmentStatus for all contained observations.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly containmentStatus?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -101,7 +129,13 @@ export namespace refreshMeasurementWindow {
 
     readonly isRefreshed: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly lastRefreshedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly refreshCount?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,15 +143,13 @@ export namespace refreshMeasurementWindow {
 
     readonly windowEnd: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly windowLabel?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly windowStart: ActionParam.PrimitiveType<'timestamp'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Extends or resets a measurement window, incrementing the refresh count.
+     * Extends the windowEnd of a MeasurementWindow, increments refreshCount, updates lastRefreshedAt, and re-evaluates containmentStatus for all contained observations.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: refreshMeasurementWindow.Params,
@@ -132,29 +164,33 @@ export namespace refreshMeasurementWindow {
 }
 
 /**
- * Extends or resets a measurement window, incrementing the refresh count.
+ * Extends the windowEnd of a MeasurementWindow, increments refreshCount, updates lastRefreshedAt, and re-evaluates containmentStatus for all contained observations.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [containmentStatus]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} isRefreshed
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastRefreshedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"integer">} [refreshCount]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} windowEnd
- * @param {ActionParam.PrimitiveType<"string">} [windowLabel]
  * @param {ActionParam.PrimitiveType<"timestamp">} windowStart
  */
 export interface refreshMeasurementWindow extends ActionDefinition<refreshMeasurementWindow.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'refreshMeasurementWindow';
-    description: 'Extends or resets a measurement window, incrementing the refresh count.';
+    description: 'Extends the windowEnd of a MeasurementWindow, increments refreshCount, updates lastRefreshedAt, and re-evaluates containmentStatus for all contained observations.';
     displayName: 'Refresh Measurement Window';
     modifiedEntities: {
       MeasurementWindow: {

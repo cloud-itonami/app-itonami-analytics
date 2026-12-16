@@ -2,7 +2,7 @@
   "actionTypes": {
     "emit-observation": {
       "apiName": "emit-observation",
-      "description": "Creates a new observation record in the analytics pipeline, assigning a severity and subject key.",
+      "description": "Creates a new ObservationRecord from the analytics worker pipeline, computing the validationDigest and setting the initial executionMode based on the governed admission policy.",
       "displayName": "Emit Observation",
       "operations": [
         {
@@ -11,6 +11,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "coMeasurementId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CoMeasurementId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -35,7 +53,7 @@
           },
           "description": "",
           "displayName": "EmittedAt",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "entityId": {
@@ -109,22 +127,49 @@
             }
           }
         },
-        "isResolved": {
+        "impactScore": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "ImpactScore",
+          "required": false,
+          "typeClasses": []
+        },
+        "isRetracted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsResolved",
-          "required": true,
+          "displayName": "IsRetracted",
+          "required": false,
           "typeClasses": []
         },
-        "observationKind": {
+        "observationType": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ObservationKind",
+          "displayName": "ObservationType",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "severity": {
@@ -134,15 +179,6 @@
           "description": "",
           "displayName": "Severity",
           "required": true,
-          "typeClasses": []
-        },
-        "subjectKey": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SubjectKey",
-          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -169,7 +205,7 @@
     },
     "flag-signal-staleness": {
       "apiName": "flag-signal-staleness",
-      "description": "Updates the staleness ratio and currency score for a tracked signal.",
+      "description": "Evaluates the stalenessThreshold against lastSeenAt and sets isStale to true when the signal has exceeded its freshness window, triggering downstream alerting.",
       "displayName": "Flag Signal Staleness",
       "operations": [
         {
@@ -178,6 +214,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -294,21 +339,39 @@
           "required": true,
           "typeClasses": []
         },
-        "signalKey": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SignalKey",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "signalType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SignalType",
           "required": true,
           "typeClasses": []
         },
-        "stalenessRatio": {
+        "stalenessThreshold": {
           "dataType": {
-            "type": "double"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "StalenessRatio",
+          "displayName": "StalenessThreshold",
           "required": true,
           "typeClasses": []
         },
@@ -336,7 +399,7 @@
     },
     "refresh-measurement-window": {
       "apiName": "refresh-measurement-window",
-      "description": "Extends or resets a measurement window, incrementing the refresh count.",
+      "description": "Extends the windowEnd of a MeasurementWindow, increments refreshCount, updates lastRefreshedAt, and re-evaluates containmentStatus for all contained observations.",
       "displayName": "Refresh Measurement Window",
       "operations": [
         {
@@ -345,6 +408,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "containmentStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ContainmentStatus",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -443,12 +524,39 @@
           "required": true,
           "typeClasses": []
         },
+        "lastRefreshedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastRefreshedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "refreshCount": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
           "displayName": "RefreshCount",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -479,15 +587,6 @@
           "required": true,
           "typeClasses": []
         },
-        "windowLabel": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "WindowLabel",
-          "required": false,
-          "typeClasses": []
-        },
         "windowStart": {
           "dataType": {
             "type": "timestamp"
@@ -503,7 +602,7 @@
     },
     "resolve-observation-conflict": {
       "apiName": "resolve-observation-conflict",
-      "description": "Marks a detected conflict as resolved and records the resolution note.",
+      "description": "Marks an ObservationConflict as resolved by selecting a winning observation, computing the resolutionDigest, and setting isResolved to true.",
       "displayName": "Resolve Observation Conflict",
       "operations": [
         {
@@ -512,13 +611,13 @@
         }
       ],
       "parameters": {
-        "affectedObservationCount": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "AffectedObservationCount",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "conflictType": {
@@ -527,6 +626,24 @@
           },
           "description": "",
           "displayName": "ConflictType",
+          "required": true,
+          "typeClasses": []
+        },
+        "conflictingObservationA": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ConflictingObservationA",
+          "required": true,
+          "typeClasses": []
+        },
+        "conflictingObservationB": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ConflictingObservationB",
           "required": true,
           "typeClasses": []
         },
@@ -634,15 +751,33 @@
           },
           "description": "",
           "displayName": "IsResolved",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
-        "resolutionNote": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ResolutionNote",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "resolutionDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ResolutionDigest",
           "required": false,
           "typeClasses": []
         },
@@ -670,7 +805,7 @@
     },
     "retract-observation": {
       "apiName": "retract-observation",
-      "description": "Creates a retraction record for an existing observation, preserving the original finding.",
+      "description": "Creates a RetractionRecord targeting an existing ObservationRecord, sets isRetracted on the source observation, and records the retractionReason and retractedAt timestamp.",
       "displayName": "Retract Observation",
       "operations": [
         {
@@ -679,6 +814,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -768,21 +912,30 @@
             }
           }
         },
-        "impactScore": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "ImpactScore",
-          "required": false,
-          "typeClasses": []
-        },
-        "isPermanent": {
+        "isFinal": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsPermanent",
+          "displayName": "IsFinal",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -838,117 +991,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-analytics under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "EvidenceLineage": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -961,16 +1106,8 @@
           "cardinality": "ONE",
           "displayName": "sourceObservation",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ObservationRecord.observation-has-evidence.EvidenceLineage",
+          "linkTypeRid": "ri.ObservationRecord.observation-has-evidence-lineage.EvidenceLineage",
           "objectTypeApiName": "ObservationRecord",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "scopedWindows",
-          "cardinality": "MANY",
-          "displayName": "scopedWindows",
-          "linkTypeRid": "ri.EvidenceLineage.evidence-scoped-to-window.MeasurementWindow",
-          "objectTypeApiName": "MeasurementWindow",
           "status": "ACTIVE"
         }
       ],
@@ -978,7 +1115,7 @@
         "aliases": [],
         "apiName": "EvidenceLineage",
         "datasources": [],
-        "description": "Provenance chain linking an observation back to its source data, measurement method, and any prior observations it supersedes or corroborates.",
+        "description": "Provenance chain linking observations to their source evidence, supporting the evidence_lineage_observation and provenance_diversity kotoba modules.",
         "displayName": "Evidence Lineage",
         "icon": {
           "color": "#2D72D2",
@@ -988,12 +1125,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "capturedAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CapturedAt",
-            "rid": "ri.EvidenceLineage.capturedAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.EvidenceLineage.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "chainDepth": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ChainDepth",
+            "rid": "ri.EvidenceLineage.chainDepth",
             "status": {
               "type": "active"
             },
@@ -1072,12 +1221,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "methodVersion": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MethodVersion",
-            "rid": "ri.EvidenceLineage.methodVersion",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.EvidenceLineage.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1096,12 +1245,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceDataset": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceDataset",
-            "rid": "ri.EvidenceLineage.sourceDataset",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.EvidenceLineage.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceSystem": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceSystem",
+            "rid": "ri.EvidenceLineage.sourceSystem",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "SourceTimestamp",
+            "rid": "ri.EvidenceLineage.sourceTimestamp",
             "status": {
               "type": "active"
             },
@@ -1142,7 +1315,7 @@
     "MeasurementWindow": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1151,12 +1324,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "evidenceEntry",
-          "cardinality": "ONE",
-          "displayName": "evidenceEntry",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.EvidenceLineage.evidence-scoped-to-window.MeasurementWindow",
-          "objectTypeApiName": "EvidenceLineage",
+          "apiName": "containedObservations",
+          "cardinality": "MANY",
+          "displayName": "containedObservations",
+          "linkTypeRid": "ri.MeasurementWindow.measurement-window-contains-observation.ObservationRecord",
+          "objectTypeApiName": "ObservationRecord",
           "status": "ACTIVE"
         }
       ],
@@ -1164,7 +1336,7 @@
         "aliases": [],
         "apiName": "MeasurementWindow",
         "datasources": [],
-        "description": "A time-bounded window used by the analytics pipeline to scope observations, with containment and refresh semantics.",
+        "description": "A time-bounded window used by the analytics pipeline for observation containment checks, window refresh cycles, and signal currency evaluation.",
         "displayName": "Measurement Window",
         "icon": {
           "color": "#2D72D2",
@@ -1174,6 +1346,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MeasurementWindow.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "containmentStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ContainmentStatus",
+            "rid": "ri.MeasurementWindow.containmentStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1246,12 +1442,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "lastRefreshedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastRefreshedAt",
+            "rid": "ri.MeasurementWindow.lastRefreshedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MeasurementWindow.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "refreshCount": {
             "dataType": {
               "type": "integer"
             },
             "displayName": "RefreshCount",
             "rid": "ri.MeasurementWindow.refreshCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MeasurementWindow.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1294,18 +1526,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "windowLabel": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "WindowLabel",
-            "rid": "ri.MeasurementWindow.windowLabel",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "windowStart": {
             "dataType": {
               "type": "timestamp"
@@ -1328,7 +1548,7 @@
     "ObservationConflict": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1349,7 +1569,7 @@
         "aliases": [],
         "apiName": "ObservationConflict",
         "datasources": [],
-        "description": "A detected conflict between two or more observations that disagree on the same subject or metric, requiring resolution.",
+        "description": "Detected conflict between observation records, evaluated by the observation_conflict kotoba module and resolved via the resolveObservationConflict action.",
         "displayName": "Observation Conflict",
         "icon": {
           "color": "#2D72D2",
@@ -1359,12 +1579,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "affectedObservationCount": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "AffectedObservationCount",
-            "rid": "ri.ObservationConflict.affectedObservationCount",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ObservationConflict.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1377,6 +1597,30 @@
             },
             "displayName": "ConflictType",
             "rid": "ri.ObservationConflict.conflictType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "conflictingObservationA": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ConflictingObservationA",
+            "rid": "ri.ObservationConflict.conflictingObservationA",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "conflictingObservationB": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ConflictingObservationB",
+            "rid": "ri.ObservationConflict.conflictingObservationB",
             "status": {
               "type": "active"
             },
@@ -1467,12 +1711,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "resolutionNote": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ResolutionNote",
-            "rid": "ri.ObservationConflict.resolutionNote",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ObservationConflict.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ObservationConflict.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "resolutionDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ResolutionDigest",
+            "rid": "ri.ObservationConflict.resolutionDigest",
             "status": {
               "type": "active"
             },
@@ -1513,7 +1781,7 @@
     "ObservationRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1525,34 +1793,62 @@
           "apiName": "evidenceLineages",
           "cardinality": "MANY",
           "displayName": "evidenceLineages",
-          "linkTypeRid": "ri.ObservationRecord.observation-has-evidence.EvidenceLineage",
+          "linkTypeRid": "ri.ObservationRecord.observation-has-evidence-lineage.EvidenceLineage",
           "objectTypeApiName": "EvidenceLineage",
           "status": "ACTIVE"
         },
         {
-          "apiName": "signalCurrencies",
-          "cardinality": "MANY",
-          "displayName": "signalCurrencies",
-          "linkTypeRid": "ri.ObservationRecord.observation-tracked-by-signal.SignalCurrency",
+          "apiName": "containingWindow",
+          "cardinality": "ONE",
+          "displayName": "containingWindow",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.MeasurementWindow.measurement-window-contains-observation.ObservationRecord",
+          "objectTypeApiName": "MeasurementWindow",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "currencySignal",
+          "cardinality": "ONE",
+          "displayName": "currencySignal",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SignalCurrency.signal-currency-tracks-observation.ObservationRecord",
           "objectTypeApiName": "SignalCurrency",
           "status": "ACTIVE"
         },
         {
-          "apiName": "conflictRecord",
+          "apiName": "retractionSource",
           "cardinality": "ONE",
-          "displayName": "conflictRecord",
+          "displayName": "retractionSource",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.RetractionRecord.retraction-targets-observation.ObservationRecord",
+          "objectTypeApiName": "RetractionRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "conflictSubject",
+          "cardinality": "ONE",
+          "displayName": "conflictSubject",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.ObservationConflict.conflict-involves-observation.ObservationRecord",
           "objectTypeApiName": "ObservationConflict",
           "status": "ACTIVE"
         },
         {
-          "apiName": "retractionRecord",
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "retractionRecord",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.RetractionRecord.retraction-targets-observation.ObservationRecord",
-          "objectTypeApiName": "RetractionRecord",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.analytics-observation-governance-to-repository-anchor.ObservationRecord",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.analytics-observation-governance-to-canonical-parent.ObservationRecord",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1560,7 +1856,7 @@
         "aliases": [],
         "apiName": "ObservationRecord",
         "datasources": [],
-        "description": "A single observation emitted by the analytics pipeline, such as a coverage gap, duplicate detection, or metrics conflation finding.",
+        "description": "A single analytics observation emitted by the worker pipeline, covering attribution, coverage-gap, denominator, duplicate, missingness, method-drift, metrics-conflation, provenance",
         "displayName": "Observation Record",
         "icon": {
           "color": "#2D72D2",
@@ -1570,6 +1866,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ObservationRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "coMeasurementId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CoMeasurementId",
+            "rid": "ri.ObservationRecord.coMeasurementId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1642,24 +1962,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isResolved": {
+          "impactScore": {
             "dataType": {
-              "type": "boolean"
+              "type": "double"
             },
-            "displayName": "IsResolved",
-            "rid": "ri.ObservationRecord.isResolved",
+            "displayName": "ImpactScore",
+            "rid": "ri.ObservationRecord.impactScore",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "observationKind": {
+          "isRetracted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsRetracted",
+            "rid": "ri.ObservationRecord.isRetracted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "observationType": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ObservationKind",
-            "rid": "ri.ObservationRecord.observationKind",
+            "displayName": "ObservationType",
+            "rid": "ri.ObservationRecord.observationType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ObservationRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ObservationRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1672,18 +2028,6 @@
             },
             "displayName": "Severity",
             "rid": "ri.ObservationRecord.severity",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "subjectKey": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "SubjectKey",
-            "rid": "ri.ObservationRecord.subjectKey",
             "status": {
               "type": "active"
             },
@@ -1724,7 +2068,7 @@
     "RetractionRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1745,7 +2089,7 @@
         "aliases": [],
         "apiName": "RetractionRecord",
         "datasources": [],
-        "description": "A record of a retracted observation, preserving the original finding while marking it as withdrawn from active analysis.",
+        "description": "Formal retraction of an observation record, tracked by the retraction_observation kotoba module and the retractObservation action.",
         "displayName": "Retraction Record",
         "icon": {
           "color": "#2D72D2",
@@ -1755,6 +2099,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RetractionRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1815,24 +2171,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "impactScore": {
+          "isFinal": {
             "dataType": {
-              "type": "double"
+              "type": "boolean"
             },
-            "displayName": "ImpactScore",
-            "rid": "ri.RetractionRecord.impactScore",
+            "displayName": "IsFinal",
+            "rid": "ri.RetractionRecord.isFinal",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPermanent": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsPermanent",
-            "rid": "ri.RetractionRecord.isPermanent",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RetractionRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RetractionRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1909,7 +2277,7 @@
     "SignalCurrency": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1918,11 +2286,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "trackedObservation",
-          "cardinality": "ONE",
-          "displayName": "trackedObservation",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ObservationRecord.observation-tracked-by-signal.SignalCurrency",
+          "apiName": "trackedObservations",
+          "cardinality": "MANY",
+          "displayName": "trackedObservations",
+          "linkTypeRid": "ri.SignalCurrency.signal-currency-tracks-observation.ObservationRecord",
           "objectTypeApiName": "ObservationRecord",
           "status": "ACTIVE"
         }
@@ -1931,7 +2298,7 @@
         "aliases": [],
         "apiName": "SignalCurrency",
         "datasources": [],
-        "description": "Tracks the freshness and staleness of analytics signals, flagging observations that may no longer reflect current state.",
+        "description": "Tracks the freshness and staleness state of analytics signals, evaluated by the signal_currency_observation kotoba module.",
         "displayName": "Signal Currency",
         "icon": {
           "color": "#2D72D2",
@@ -1941,6 +2308,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SignalCurrency.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -2037,24 +2416,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "signalKey": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SignalKey",
-            "rid": "ri.SignalCurrency.signalKey",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SignalCurrency.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "stalenessRatio": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "StalenessRatio",
-            "rid": "ri.SignalCurrency.stalenessRatio",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SignalCurrency.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "signalType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SignalType",
+            "rid": "ri.SignalCurrency.signalType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "stalenessThreshold": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "StalenessThreshold",
+            "rid": "ri.SignalCurrency.stalenessThreshold",
             "status": {
               "type": "active"
             },
@@ -2091,54 +2494,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "analyticsObservationGovernanceGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "analyticsObservationGovernanceGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.analytics-observation-governance-to-repository-anchor.ObservationRecord",
+          "objectTypeApiName": "ObservationRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "analyticsObservationGovernanceDomainItems",
+          "cardinality": "MANY",
+          "displayName": "analyticsObservationGovernanceDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.analytics-observation-governance-to-canonical-parent.ObservationRecord",
+          "objectTypeApiName": "ObservationRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiAnalytics",
-    "description": "Ontology for the analytics appview's observation pipeline, covering observation records, evidence lineage, measurement windows, and signal currency tracking across the Itonami analytics platform.",
-    "displayName": "Analytics Observation Registry",
+    "description": "Ontology for governing analytics observation records, measurement windows, evidence lineage, signal currency, and retraction workflows within the Itonami analytics appview.",
+    "displayName": "Analytics Observation Governance",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-analytics-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },
